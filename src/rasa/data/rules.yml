@@ -40,10 +40,12 @@ rules:
     - intent: deny
     - action: utter_ask_correction
 
-- rule: Handle specific field correction
+- rule: Handle specific field correction and re-enter form
   steps:
     - intent: request_correction
     - action: action_handle_correction
+    - action: fnol_form
+    - active_loop: fnol_form
 
 - rule: Check claim status
   steps:

@@ -23,24 +23,6 @@ stories:
     - intent: affirm
     - action: action_submit_fnol
 
-- story: file claim, deny summary, correct field, resubmit
-  steps:
-    - intent: report_claim
-    - action: fnol_form
-    - active_loop: fnol_form
-    - active_loop: null
-    - action: action_show_summary
-    - intent: deny
-    - action: utter_ask_correction
-    - intent: request_correction
-    - action: action_handle_correction
-    - action: fnol_form
-    - active_loop: fnol_form
-    - active_loop: null
-    - action: action_show_summary
-    - intent: affirm
-    - action: action_submit_fnol
-
 - story: greet and goodbye
   steps:
     - intent: greet
