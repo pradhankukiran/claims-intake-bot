@@ -212,3 +212,47 @@ nlu:
     - who am I talking to
     - are you a chatbot
     - is this a real person
+
+- intent: request_correction
+  examples: |
+    - I need to change the [policy number](correction_field)
+    - the [date](correction_field) is wrong
+    - wrong [description](correction_field)
+    - change the [claim type](correction_field)
+    - fix the [policy number](correction_field)
+    - I need to correct the [incident date](correction_field)
+    - that [claim type](correction_field) is incorrect
+    - let me fix the [description](correction_field)
+    - change [policy number](correction_field)
+    - update the [date](correction_field)
+    - the [policy number](correction_field) is wrong
+    - I want to change the [claim type](correction_field)
+    - no the [type](correction_field) should be different
+    - actually the [date](correction_field) was different
+    - can I change the [description](correction_field)
+    - I made a mistake in the [policy number](correction_field)
+    - the [incident date](correction_field) needs to be updated
+
+- synonym: policy_number
+  examples: |
+    - policy
+    - policy number
+    - policy #
+
+- synonym: incident_date
+  examples: |
+    - date
+    - incident date
+    - when it happened
+
+- synonym: claim_description
+  examples: |
+    - description
+    - what happened
+    - details
+
+- synonym: claim_type
+  examples: |
+    - type
+    - claim type
+    - category
