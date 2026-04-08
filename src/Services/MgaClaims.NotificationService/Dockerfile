@@ -8,11 +8,10 @@ RUN dotnet restore Services/MgaClaims.NotificationService/MgaClaims.Notification
 COPY Shared/ Shared/
 COPY Services/MgaClaims.NotificationService/ Services/MgaClaims.NotificationService/
 RUN dotnet publish Services/MgaClaims.NotificationService/MgaClaims.NotificationService.csproj \
-    -c Release -o /app/publish --no-restore
+    -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-RUN adduser --disabled-password --gecos "" appuser
-USER appuser
+USER $APP_UID
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "MgaClaims.NotificationService.dll"]

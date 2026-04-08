@@ -8,12 +8,11 @@ RUN dotnet restore Services/MgaClaims.ClaimsService/MgaClaims.ClaimsService.cspr
 COPY Shared/ Shared/
 COPY Services/MgaClaims.ClaimsService/ Services/MgaClaims.ClaimsService/
 RUN dotnet publish Services/MgaClaims.ClaimsService/MgaClaims.ClaimsService.csproj \
-    -c Release -o /app/publish --no-restore
+    -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-RUN adduser --disabled-password --gecos "" appuser
-USER appuser
+USER $APP_UID
 COPY --from=build /app/publish .
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "MgaClaims.ClaimsService.dll"]

@@ -10,13 +10,12 @@ RUN dotnet restore Gateway/MgaClaims.ApiGateway/MgaClaims.ApiGateway.csproj
 COPY Shared/MgaClaims.Contracts/ Shared/MgaClaims.Contracts/
 COPY Gateway/MgaClaims.ApiGateway/ Gateway/MgaClaims.ApiGateway/
 RUN dotnet publish Gateway/MgaClaims.ApiGateway/MgaClaims.ApiGateway.csproj \
-    -c Release -o /app/publish --no-restore
+    -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
-USER appuser
+USER $APP_UID
 
 COPY --from=build /app/publish .
 
