@@ -12,11 +12,13 @@ intents:
   - inform_claim_type
   - check_claim_status
   - bot_challenge
+  - request_correction
 
 entities:
   - policy_number
   - incident_date
   - claim_type
+  - correction_field
 
 slots:
   policy_number:
@@ -29,17 +31,6 @@ slots:
         conditions:
           - active_loop: fnol_form
             requested_slot: policy_number
-
-  claim_type:
-    type: text
-    influence_conversation: true
-    mappings:
-      - type: from_entity
-        entity: claim_type
-      - type: from_text
-        conditions:
-          - active_loop: fnol_form
-            requested_slot: claim_type
 
   incident_date:
     type: text
@@ -61,18 +52,41 @@ slots:
           - active_loop: fnol_form
             requested_slot: claim_description
 
+  claim_type:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: claim_type
+      - type: from_text
+        conditions:
+          - active_loop: fnol_form
+            requested_slot: claim_type
+
   claim_number:
     type: text
     influence_conversation: false
     mappings: []
 
+  awaiting_confirmation:
+    type: bool
+    influence_conversation: true
+    mappings: []
+
+  correction_field:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: correction_field
+
 forms:
   fnol_form:
     required_slots:
       - policy_number
-      - claim_type
       - incident_date
       - claim_description
+      - claim_type
 
 responses:
   utter_greet:
@@ -82,16 +96,19 @@ responses:
     - text: "Thank you for contacting MGA Claims. Have a great day!"
 
   utter_ask_fnol_form_policy_number:
-    - text: "Please provide your policy number (e.g., POL-2025-001)."
-
-  utter_ask_fnol_form_claim_type:
-    - text: "What type of claim is this? Available types:\n- auto_collision\n- auto_theft\n- home_fire\n- home_water\n- home_theft\n- commercial_liability\n- commercial_property"
+    - text: "Let's get started. Please provide your policy number (e.g., POL-2025-001)."
 
   utter_ask_fnol_form_incident_date:
     - text: "When did the incident occur? Please provide the date (e.g., 2025-03-15)."
 
   utter_ask_fnol_form_claim_description:
-    - text: "Please describe what happened in detail (at least a couple of sentences)."
+    - text: "Please describe what happened in detail. Include relevant circumstances, damages, and any other information that would help us process your claim."
+
+  utter_ask_fnol_form_claim_type:
+    - text: "I couldn't automatically determine the claim type from your description. Please select one:\n- auto_collision\n- auto_theft\n- home_fire\n- home_water\n- home_theft\n- commercial_liability\n- commercial_property"
+
+  utter_ask_correction:
+    - text: "Which field would you like to change? You can say: policy number, incident date, description, or claim type."
 
   utter_iamabot:
     - text: "I am the MGA Claims Assistant, an AI-powered bot here to help you with insurance claims."
@@ -104,6 +121,8 @@ responses:
 
 actions:
   - action_submit_fnol
+  - action_show_summary
+  - action_handle_correction
   - validate_fnol_form
 
 session_config:
