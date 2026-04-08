@@ -4,6 +4,7 @@ import Header from './Header';
 import { ChatWidget } from '../chat/ChatWidget';
 
 const pageTitles: Record<string, string> = {
+  '/chat': 'File a Claim',
   '/dashboard': 'Dashboard',
   '/claims': 'Claims',
 };
@@ -11,23 +12,28 @@ const pageTitles: Record<string, string> = {
 function resolveTitle(pathname: string): string {
   if (pageTitles[pathname]) return pageTitles[pathname];
   if (pathname.startsWith('/claims/')) return 'Claim Detail';
-  return 'Dashboard';
+  return '';
 }
 
 export default function AppLayout() {
   const location = useLocation();
   const title = resolveTitle(location.pathname);
+  const isChatPage = location.pathname === '/chat';
 
   return (
     <div className="min-h-screen bg-white">
       <Sidebar />
       <Header title={title} />
-      <main className="pl-56 pt-14">
-        <div className="p-6">
+      <main className={`pl-56 pt-14 ${isChatPage ? '' : ''}`}>
+        {isChatPage ? (
           <Outlet />
-        </div>
+        ) : (
+          <div className="p-6">
+            <Outlet />
+          </div>
+        )}
       </main>
-      <ChatWidget />
+      {!isChatPage && <ChatWidget />}
     </div>
   );
 }

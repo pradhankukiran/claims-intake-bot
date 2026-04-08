@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useAuthContext } from './context/AuthContext';
 import AppLayout from './components/layout/AppLayout';
 import LoginPage from './components/auth/LoginPage';
+import ChatPage from './pages/ChatPage';
 import DashboardPage from './pages/DashboardPage';
 import ClaimsPage from './pages/ClaimsPage';
 import ClaimDetailPage from './pages/ClaimDetailPage';
@@ -15,7 +16,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 
 function GuestRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuthContext();
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  if (isAuthenticated) return <Navigate to="/chat" replace />;
   return children;
 }
 
@@ -38,13 +39,14 @@ export default function App() {
           </ProtectedRoute>
         }
       >
+        <Route path="/chat" element={<ChatPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/claims" element={<ClaimsPage />} />
         <Route path="/claims/:id" element={<ClaimDetailPage />} />
       </Route>
 
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/" element={<Navigate to="/chat" replace />} />
+      <Route path="*" element={<Navigate to="/chat" replace />} />
     </Routes>
   );
 }
