@@ -1,0 +1,32 @@
+version: "3.1"
+
+stories:
+- story: happy path - greet then file claim
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: report_claim
+    - action: fnol_form
+    - active_loop: fnol_form
+    - active_loop: null
+    - action: action_submit_fnol
+
+- story: file claim directly without greeting
+  steps:
+    - intent: report_claim
+    - action: fnol_form
+    - active_loop: fnol_form
+    - active_loop: null
+    - action: action_submit_fnol
+
+- story: greet and goodbye
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: goodbye
+    - action: utter_goodbye
+
+- story: check claim status
+  steps:
+    - intent: check_claim_status
+    - action: utter_check_status

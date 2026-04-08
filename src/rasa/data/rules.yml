@@ -1,0 +1,30 @@
+version: "3.1"
+
+rules:
+- rule: Say goodbye
+  steps:
+    - intent: goodbye
+    - action: utter_goodbye
+
+- rule: Say I am a bot
+  steps:
+    - intent: bot_challenge
+    - action: utter_iamabot
+
+- rule: Activate FNOL form
+  steps:
+    - intent: report_claim
+    - action: fnol_form
+    - active_loop: fnol_form
+
+- rule: Submit FNOL when form complete
+  condition:
+    - active_loop: fnol_form
+  steps:
+    - active_loop: null
+    - action: action_submit_fnol
+
+- rule: Check claim status
+  steps:
+    - intent: check_claim_status
+    - action: utter_check_status

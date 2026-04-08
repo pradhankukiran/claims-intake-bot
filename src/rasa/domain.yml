@@ -1,0 +1,111 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - affirm
+  - deny
+  - report_claim
+  - inform_policy
+  - inform_date
+  - inform_description
+  - inform_claim_type
+  - check_claim_status
+  - bot_challenge
+
+entities:
+  - policy_number
+  - incident_date
+  - claim_type
+
+slots:
+  policy_number:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: policy_number
+      - type: from_text
+        conditions:
+          - active_loop: fnol_form
+            requested_slot: policy_number
+
+  claim_type:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: claim_type
+      - type: from_text
+        conditions:
+          - active_loop: fnol_form
+            requested_slot: claim_type
+
+  incident_date:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: incident_date
+      - type: from_text
+        conditions:
+          - active_loop: fnol_form
+            requested_slot: incident_date
+
+  claim_description:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: fnol_form
+            requested_slot: claim_description
+
+  claim_number:
+    type: text
+    influence_conversation: false
+    mappings: []
+
+forms:
+  fnol_form:
+    required_slots:
+      - policy_number
+      - claim_type
+      - incident_date
+      - claim_description
+
+responses:
+  utter_greet:
+    - text: "Hello! I'm the MGA Claims Assistant. I can help you file a new claim or check an existing one. How can I help you today?"
+
+  utter_goodbye:
+    - text: "Thank you for contacting MGA Claims. Have a great day!"
+
+  utter_ask_fnol_form_policy_number:
+    - text: "Please provide your policy number (e.g., POL-2025-001)."
+
+  utter_ask_fnol_form_claim_type:
+    - text: "What type of claim is this? Available types:\n- auto_collision\n- auto_theft\n- home_fire\n- home_water\n- home_theft\n- commercial_liability\n- commercial_property"
+
+  utter_ask_fnol_form_incident_date:
+    - text: "When did the incident occur? Please provide the date (e.g., 2025-03-15)."
+
+  utter_ask_fnol_form_claim_description:
+    - text: "Please describe what happened in detail (at least a couple of sentences)."
+
+  utter_iamabot:
+    - text: "I am the MGA Claims Assistant, an AI-powered bot here to help you with insurance claims."
+
+  utter_default:
+    - text: "I'm sorry, I didn't understand that. I can help you file a new claim — just say 'I want to file a claim' to get started."
+
+  utter_check_status:
+    - text: "You can check the status of your claims in the Claims Dashboard. Would you like to file a new claim instead?"
+
+actions:
+  - action_submit_fnol
+  - validate_fnol_form
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

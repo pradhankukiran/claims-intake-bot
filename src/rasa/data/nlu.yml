@@ -1,0 +1,214 @@
+version: "3.1"
+
+nlu:
+- intent: greet
+  examples: |
+    - hello
+    - hi
+    - hey
+    - good morning
+    - good afternoon
+    - good evening
+    - hi there
+    - hello there
+    - hey there
+    - greetings
+    - howdy
+    - what's up
+    - hiya
+    - hey bot
+    - hello bot
+    - good day
+
+- intent: goodbye
+  examples: |
+    - bye
+    - goodbye
+    - see you later
+    - see ya
+    - take care
+    - have a good day
+    - thanks bye
+    - thank you goodbye
+    - that's all
+    - I'm done
+    - nothing else
+    - bye bye
+    - later
+    - cheers
+    - talk to you later
+    - thanks that's all I needed
+
+- intent: affirm
+  examples: |
+    - yes
+    - yeah
+    - yep
+    - correct
+    - that's right
+    - sure
+    - absolutely
+    - of course
+    - sounds good
+    - please do
+    - go ahead
+    - yes please
+    - do it
+    - confirm
+    - right
+    - ok
+    - okay
+    - affirmative
+
+- intent: deny
+  examples: |
+    - no
+    - nope
+    - no thanks
+    - not really
+    - I don't think so
+    - no way
+    - negative
+    - never
+    - not at all
+    - I'd rather not
+    - don't
+    - cancel
+    - stop
+    - nah
+    - no thank you
+    - not now
+
+- intent: report_claim
+  examples: |
+    - I want to file a claim
+    - I need to report a claim
+    - I'd like to submit a claim
+    - file a new claim
+    - report an incident
+    - I want to make a claim
+    - I need to file a claim
+    - I had an accident and need to file a claim
+    - my car was damaged I need to file a claim
+    - there was a fire at my property
+    - I need to report a loss
+    - submit a claim
+    - new claim
+    - start a claim
+    - I want to open a claim
+    - how do I file a claim
+    - can I report damage
+    - report damage
+    - I had a break-in
+    - I need to make an insurance claim
+
+- intent: inform_policy
+  examples: |
+    - my policy number is [POL-2025-001](policy_number)
+    - [POL-2025-002](policy_number)
+    - it's [POL-2025-003](policy_number)
+    - policy [POL-2025-004](policy_number)
+    - the policy number is [POL-2025-005](policy_number)
+    - [POL-2025-001](policy_number) is my policy
+    - my policy is [POL-2025-002](policy_number)
+    - here is my policy number [POL-2025-003](policy_number)
+    - under policy [POL-2025-004](policy_number)
+    - policy number [POL-2025-005](policy_number)
+    - I have policy [POL-2025-001](policy_number)
+    - [POL-2025-003](policy_number) please
+    - the number is [POL-2025-002](policy_number)
+    - [POL-2025-004](policy_number) is the policy
+    - my insurance policy is [POL-2025-005](policy_number)
+
+- intent: inform_date
+  examples: |
+    - [2025-03-15](incident_date)
+    - it happened on [2025-03-20](incident_date)
+    - the incident was on [2025-04-01](incident_date)
+    - [2025-02-28](incident_date)
+    - on [2025-01-15](incident_date)
+    - it was [2025-03-10](incident_date)
+    - the date was [2025-04-05](incident_date)
+    - [2025-03-25](incident_date) is when it happened
+    - [2025-05-01](incident_date)
+    - it occurred on [2025-06-15](incident_date)
+    - [2025-07-20](incident_date) was the date
+    - the incident occurred [2025-08-10](incident_date)
+    - [2025-02-14](incident_date)
+    - on [2025-09-30](incident_date)
+    - [2025-11-05](incident_date)
+
+- intent: inform_description
+  examples: |
+    - I was rear-ended at a stop light
+    - Someone broke into my house and stole electronics
+    - A tree fell on my roof during the storm
+    - My car was stolen from the parking lot
+    - There was a kitchen fire that damaged the cabinets
+    - Water pipe burst and flooded the basement
+    - I hit a deer on the highway
+    - Hail damaged my vehicle's windshield and hood
+    - A customer slipped and fell in my store
+    - My warehouse was broken into overnight
+    - Side-swiped in a parking garage while parked
+    - Wind blew off part of my roof during the hurricane
+    - Lightning struck my garage and started a fire
+    - Vandals damaged my storefront windows
+    - Frozen pipes caused water damage in the bathroom
+    - I was in a multi-car pileup on the freeway
+    - Smoke damage throughout the first floor from a cooking fire
+    - Someone rear-ended me while I was stopped at a red light
+
+- intent: inform_claim_type
+  examples: |
+    - [auto_collision](claim_type)
+    - it's an [auto_theft](claim_type) claim
+    - [home_fire](claim_type)
+    - [home_water](claim_type) damage
+    - [home_theft](claim_type)
+    - [commercial_liability](claim_type)
+    - [commercial_property](claim_type)
+    - auto collision
+    - auto theft
+    - home fire
+    - home water damage
+    - car accident
+    - stolen car
+    - house fire
+    - water damage
+    - break in
+    - business liability
+    - commercial property damage
+
+- intent: check_claim_status
+  examples: |
+    - what is the status of my claim
+    - check my claim status
+    - I want to check on a claim
+    - where is my claim
+    - has my claim been processed
+    - any updates on my claim
+    - claim status
+    - track my claim
+    - what happened with my claim
+    - is my claim approved yet
+    - when will my claim be reviewed
+    - I filed a claim and want an update
+    - status of claim
+    - check status
+    - how is my claim going
+
+- intent: bot_challenge
+  examples: |
+    - are you a bot
+    - are you a human
+    - am I talking to a bot
+    - am I talking to a human
+    - are you real
+    - are you a robot
+    - are you AI
+    - is this automated
+    - am I speaking with a person
+    - who am I talking to
+    - are you a chatbot
+    - is this a real person
