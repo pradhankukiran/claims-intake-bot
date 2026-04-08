@@ -17,12 +17,33 @@ rules:
     - action: fnol_form
     - active_loop: fnol_form
 
-- rule: Submit FNOL when form complete
+- rule: Show summary when form completes
   condition:
     - active_loop: fnol_form
   steps:
     - active_loop: null
+    - action: action_show_summary
+
+- rule: Submit claim after user confirms summary
+  condition:
+    - slot_was_set:
+        - awaiting_confirmation: true
+  steps:
+    - intent: affirm
     - action: action_submit_fnol
+
+- rule: Ask for correction details when user denies summary
+  condition:
+    - slot_was_set:
+        - awaiting_confirmation: true
+  steps:
+    - intent: deny
+    - action: utter_ask_correction
+
+- rule: Handle specific field correction
+  steps:
+    - intent: request_correction
+    - action: action_handle_correction
 
 - rule: Check claim status
   steps:
