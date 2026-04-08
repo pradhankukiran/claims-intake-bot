@@ -1,0 +1,165 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mga-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mga_claims}
+      POSTGRES_USER: ${POSTGRES_USER:-mga}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mga_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mga} -d ${POSTGRES_DB:-mga_claims}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mga
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: mga-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-mga}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-mga_dev_password}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mga
+
+  claims-service:
+    build:
+      context: ./src
+      dockerfile: Services/MgaClaims.ClaimsService/Dockerfile
+    container_name: mga-claims-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__ClaimsDb: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-mga_claims};Username=${POSTGRES_USER:-mga};Password=${POSTGRES_PASSWORD:-mga_dev_password}"
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__Username: ${RABBITMQ_USER:-mga}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-mga_dev_password}
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - mga
+
+  notification-service:
+    build:
+      context: ./src
+      dockerfile: Services/MgaClaims.NotificationService/Dockerfile
+    container_name: mga-notification-service
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__Username: ${RABBITMQ_USER:-mga}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-mga_dev_password}
+    networks:
+      - mga
+
+  api-gateway:
+    build:
+      context: ./src
+      dockerfile: Gateway/MgaClaims.ApiGateway/Dockerfile
+    container_name: mga-api-gateway
+    restart: unless-stopped
+    depends_on:
+      claims-service:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5000
+      Jwt__Secret: ${JWT_SECRET:-MgaClaimsPlatformSecretKey2025AtLeast32Characters!}
+      Jwt__Issuer: mga-claims-gateway
+      Jwt__Audience: mga-claims-spa
+      ReverseProxy__Clusters__claims-cluster__Destinations__claims-svc__Address: http://claims-service:8080
+      Services__RasaUrl: http://rasa:5005
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:5000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - mga
+
+  rasa:
+    build:
+      context: ./src/rasa
+      dockerfile: Dockerfile
+    container_name: mga-rasa
+    restart: unless-stopped
+    depends_on:
+      rasa-actions:
+        condition: service_started
+    ports:
+      - "5005:5005"
+    networks:
+      - mga
+
+  rasa-actions:
+    build:
+      context: ./src/rasa/actions
+      dockerfile: Dockerfile
+    container_name: mga-rasa-actions
+    restart: unless-stopped
+    depends_on:
+      claims-service:
+        condition: service_healthy
+    environment:
+      CLAIMS_API_URL: http://claims-service:8080
+    ports:
+      - "5055:5055"
+    networks:
+      - mga
+
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+    container_name: mga-frontend
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    networks:
+      - mga
+
+volumes:
+  postgres_data:
+
+networks:
+  mga:
+    driver: bridge
