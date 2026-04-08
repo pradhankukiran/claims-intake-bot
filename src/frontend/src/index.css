@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  border-radius: 0 !important;
+}
+
+body {
+  @apply bg-white text-gray-900 antialiased;
+}
