@@ -1,6 +1,6 @@
 import os
 import logging
-from typing import Any, Dict, List, Text
+from typing import Any, Dict, List, Optional, Text, Tuple
 
 import requests
 from rasa_sdk import Action, Tracker
@@ -42,6 +42,119 @@ CLAIM_TYPE_ALIASES = {
     "property damage": "commercial_property",
 }
 
+CLAIM_TYPE_KEYWORDS: Dict[str, List[str]] = {
+    "auto_collision": [
+        "rear-ended", "rear ended", "collision", "accident", "crash",
+        "sideswipe", "side-swiped", "fender bender", "pileup", "pile-up",
+        "t-boned", "hit a deer", "hail damage", "hit by", "bumper",
+        "car was hit", "vehicle damage", "traffic light", "intersection",
+        "freeway", "highway",
+    ],
+    "auto_theft": [
+        "stolen car", "vehicle theft", "car stolen", "vehicle stolen",
+        "missing car", "car was taken", "carjacked", "carjacking",
+    ],
+    "home_fire": [
+        "fire", "smoke", "burned", "flames", "arson", "cooking fire",
+        "lightning struck", "smoke damage", "electrical fire",
+    ],
+    "home_water": [
+        "water", "flood", "pipe", "burst", "flooded", "leak", "frozen pipe",
+        "water damage", "plumbing", "basement flooding", "sewer backup",
+    ],
+    "home_theft": [
+        "break-in", "broke into", "broken into", "burglary", "burglar",
+        "stolen from home", "home invasion", "robbed", "robbery",
+        "stolen electronics", "intruder",
+    ],
+    "commercial_liability": [
+        "slip", "fall", "slipped", "liability", "customer", "injured",
+        "slip and fall", "visitor", "premises", "lawsuit",
+    ],
+    "commercial_property": [
+        "property damage", "warehouse", "storefront", "vandal", "vandals",
+        "commercial building", "office damage", "graffiti", "broken window",
+    ],
+}
+
+CLAIM_TYPE_LABELS = {
+    "auto_collision": "Auto Collision",
+    "auto_theft": "Auto Theft",
+    "home_fire": "Home Fire",
+    "home_water": "Home Water Damage",
+    "home_theft": "Home Theft",
+    "commercial_liability": "Commercial Liability",
+    "commercial_property": "Commercial Property",
+}
+
+CORRECTION_FIELD_MAP = {
+    "policy": "policy_number",
+    "policy number": "policy_number",
+    "policy_number": "policy_number",
+    "policy #": "policy_number",
+    "date": "incident_date",
+    "incident date": "incident_date",
+    "incident_date": "incident_date",
+    "when it happened": "incident_date",
+    "description": "claim_description",
+    "claim_description": "claim_description",
+    "what happened": "claim_description",
+    "details": "claim_description",
+    "type": "claim_type",
+    "claim type": "claim_type",
+    "claim_type": "claim_type",
+    "category": "claim_type",
+}
+
+FNOL_STEPS = ["policy_number", "incident_date", "claim_description", "claim_type", "confirmation", "submitted"]
+FNOL_STEP_LABELS = {
+    "policy_number": "Policy Number",
+    "incident_date": "Incident Date",
+    "claim_description": "Description",
+    "claim_type": "Claim Type",
+    "confirmation": "Confirmation",
+    "submitted": "Submitted",
+}
+
+
+def detect_claim_type(description: str) -> Optional[str]:
+    """Analyze description text to auto-detect claim type via keyword matching."""
+    desc_lower = description.lower()
+    scores: Dict[str, int] = {}
+
+    for claim_type, keywords in CLAIM_TYPE_KEYWORDS.items():
+        score = sum(1 for kw in keywords if kw in desc_lower)
+        if score > 0:
+            scores[claim_type] = score
+
+    if not scores:
+        return None
+
+    return max(scores, key=scores.get)
+
+
+def emit_progress(
+    dispatcher: CollectingDispatcher,
+    tracker: Tracker,
+    current_step: str,
+) -> None:
+    """Emit a progress payload so the frontend can update the step panel."""
+    completed = {}
+    for step in ["policy_number", "incident_date", "claim_description", "claim_type"]:
+        val = tracker.get_slot(step)
+        if val:
+            completed[step] = val
+
+    dispatcher.utter_message(json_message={
+        "type": "progress",
+        "data": {
+            "steps": FNOL_STEPS,
+            "stepLabels": FNOL_STEP_LABELS,
+            "currentStep": current_step,
+            "completed": completed,
+        },
+    })
+
 
 class ValidateFnolForm(FormValidationAction):
     def name(self) -> Text:
@@ -73,6 +186,19 @@ class ValidateFnolForm(FormValidationAction):
                         "Please contact support for assistance."
                     )
                     return {"policy_number": None}
+
+                # Emit policy info card
+                dispatcher.utter_message(json_message={
+                    "type": "policy_info",
+                    "data": {
+                        "policyNumber": policy_number,
+                        "holderName": data.get("holderName", ""),
+                        "policyType": data.get("policyType", ""),
+                        "isActive": data.get("isActive", True),
+                    },
+                })
+
+                emit_progress(dispatcher, tracker, "incident_date")
                 return {"policy_number": policy_number}
             else:
                 dispatcher.utter_message(
@@ -82,36 +208,8 @@ class ValidateFnolForm(FormValidationAction):
                 return {"policy_number": None}
         except requests.exceptions.RequestException:
             logger.warning("Could not reach Claims Service for policy validation")
-            # Allow through if service is unreachable — claim will be validated on submission
+            emit_progress(dispatcher, tracker, "incident_date")
             return {"policy_number": policy_number}
-
-    def validate_claim_type(
-        self,
-        slot_value: Any,
-        dispatcher: CollectingDispatcher,
-        tracker: Tracker,
-        domain: DomainDict,
-    ) -> Dict[Text, Any]:
-        if not slot_value or not slot_value.strip():
-            dispatcher.utter_message(text="Please specify a claim type.")
-            return {"claim_type": None}
-
-        normalized = slot_value.strip().lower().replace(" ", "_")
-
-        if normalized in VALID_CLAIM_TYPES:
-            return {"claim_type": normalized}
-
-        # Check aliases
-        alias = CLAIM_TYPE_ALIASES.get(slot_value.strip().lower())
-        if alias:
-            return {"claim_type": alias}
-
-        type_list = ", ".join(VALID_CLAIM_TYPES)
-        dispatcher.utter_message(
-            text=f"'{slot_value}' is not a recognized claim type. "
-            f"Please choose from: {type_list}"
-        )
-        return {"claim_type": None}
 
     def validate_incident_date(
         self,
@@ -125,6 +223,8 @@ class ValidateFnolForm(FormValidationAction):
                 text="Please provide the date of the incident (e.g., 2025-03-15)."
             )
             return {"incident_date": None}
+
+        emit_progress(dispatcher, tracker, "claim_description")
         return {"incident_date": slot_value.strip()}
 
     def validate_claim_description(
@@ -140,7 +240,128 @@ class ValidateFnolForm(FormValidationAction):
                 "(at least 10 characters)."
             )
             return {"claim_description": None}
-        return {"claim_description": slot_value.strip()}
+
+        description = slot_value.strip()
+        detected_type = detect_claim_type(description)
+
+        if detected_type:
+            label = CLAIM_TYPE_LABELS.get(detected_type, detected_type)
+            dispatcher.utter_message(
+                text=f"Based on your description, I've identified this as a **{label}** claim."
+            )
+            emit_progress(dispatcher, tracker, "confirmation")
+            return {"claim_description": description, "claim_type": detected_type}
+
+        emit_progress(dispatcher, tracker, "claim_type")
+        return {"claim_description": description}
+
+    def validate_claim_type(
+        self,
+        slot_value: Any,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: DomainDict,
+    ) -> Dict[Text, Any]:
+        if not slot_value or not slot_value.strip():
+            dispatcher.utter_message(text="Please specify a claim type.")
+            return {"claim_type": None}
+
+        normalized = slot_value.strip().lower().replace(" ", "_")
+
+        if normalized in VALID_CLAIM_TYPES:
+            emit_progress(dispatcher, tracker, "confirmation")
+            return {"claim_type": normalized}
+
+        alias = CLAIM_TYPE_ALIASES.get(slot_value.strip().lower())
+        if alias:
+            emit_progress(dispatcher, tracker, "confirmation")
+            return {"claim_type": alias}
+
+        type_list = ", ".join(VALID_CLAIM_TYPES)
+        dispatcher.utter_message(
+            text=f"'{slot_value}' is not a recognized claim type. "
+            f"Please choose from: {type_list}"
+        )
+        return {"claim_type": None}
+
+
+class ActionShowSummary(Action):
+    def name(self) -> Text:
+        return "action_show_summary"
+
+    def run(
+        self,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: Dict[Text, Any],
+    ) -> List[Dict[Text, Any]]:
+        policy_number = tracker.get_slot("policy_number")
+        claim_type = tracker.get_slot("claim_type")
+        incident_date = tracker.get_slot("incident_date")
+        description = tracker.get_slot("claim_description")
+
+        # Emit rich claim summary card
+        dispatcher.utter_message(json_message={
+            "type": "claim_summary",
+            "data": {
+                "policyNumber": policy_number,
+                "claimType": claim_type,
+                "claimTypeLabel": CLAIM_TYPE_LABELS.get(claim_type, claim_type),
+                "incidentDate": incident_date,
+                "description": description,
+            },
+        })
+
+        # Confirmation prompt with quick reply buttons
+        dispatcher.utter_message(
+            text="Does everything look correct?",
+            buttons=[
+                {"title": "Yes, submit my claim", "payload": "/affirm"},
+                {"title": "No, I need to make changes", "payload": "/deny"},
+            ],
+        )
+
+        emit_progress(dispatcher, tracker, "confirmation")
+        return [SlotSet("awaiting_confirmation", True)]
+
+
+class ActionHandleCorrection(Action):
+    def name(self) -> Text:
+        return "action_handle_correction"
+
+    def run(
+        self,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: Dict[Text, Any],
+    ) -> List[Dict[Text, Any]]:
+        field = tracker.get_slot("correction_field")
+
+        slot_to_reset = CORRECTION_FIELD_MAP.get(
+            field.lower().strip() if field else "", None
+        )
+
+        if not slot_to_reset:
+            dispatcher.utter_message(
+                text="I didn't catch which field to change. "
+                "You can say: policy number, incident date, description, or claim type."
+            )
+            return []
+
+        label = FNOL_STEP_LABELS.get(slot_to_reset, slot_to_reset)
+        dispatcher.utter_message(text=f"OK, let's update the **{label}**.")
+
+        events: List[Dict[Text, Any]] = [
+            SlotSet(slot_to_reset, None),
+            SlotSet("awaiting_confirmation", False),
+            SlotSet("correction_field", None),
+        ]
+
+        # If resetting description, also reset auto-detected claim_type
+        if slot_to_reset == "claim_description":
+            events.append(SlotSet("claim_type", None))
+
+        return events
 
 
 class ActionSubmitFnol(Action):
@@ -181,16 +402,31 @@ class ActionSubmitFnol(Action):
             if resp.status_code == 201:
                 data = resp.json()
                 claim_number = data.get("claimNumber", "N/A")
+
+                # Emit rich success card
+                dispatcher.utter_message(json_message={
+                    "type": "claim_submitted",
+                    "data": {
+                        "claimNumber": claim_number,
+                        "policyNumber": policy_number,
+                        "claimType": claim_type,
+                        "claimTypeLabel": CLAIM_TYPE_LABELS.get(claim_type, claim_type),
+                        "incidentDate": incident_date,
+                        "description": description,
+                    },
+                })
+
                 dispatcher.utter_message(
-                    text=f"Your claim has been submitted successfully!\n\n"
-                    f"Claim Number: **{claim_number}**\n"
-                    f"Policy: {policy_number}\n"
-                    f"Type: {claim_type}\n"
-                    f"Incident Date: {incident_date}\n\n"
-                    f"You can track the status of your claim in the "
-                    f"Claims Dashboard. Is there anything else I can help with?"
+                    text="Your claim has been submitted! You can track it in the "
+                    "Claims Dashboard. Is there anything else I can help with?"
                 )
-                return [SlotSet("claim_number", claim_number)] + self._clear_slots()
+
+                emit_progress(dispatcher, tracker, "submitted")
+
+                return [
+                    SlotSet("claim_number", claim_number),
+                    SlotSet("awaiting_confirmation", None),
+                ] + self._clear_slots()
             else:
                 error_msg = "Unknown error"
                 try:
