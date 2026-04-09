@@ -19,6 +19,47 @@ nlu:
     - hey bot
     - hello bot
     - good day
+    - morning
+    - afternoon
+    - evening
+    - sup
+    - yo
+    - heya
+    - ello
+    - hellooo
+    - hiiii
+    - hey hey
+    - whats up
+    - how's it going
+    - how are you
+    - hows it going
+    - hi how are you
+    - hello how are you doing
+    - hey good morning
+    - hey good afternoon
+    - hey good evening
+    - hi good morning
+    - g'day
+    - top of the morning
+    - well hello there
+    - hey can you help me
+    - hi I need some help
+    - hello I need assistance
+    - hi is anyone there
+    - hello is anyone there
+    - anyone there
+    - hey I need help with something
+    - hi there I have a question
+    - hello I have a question
+    - hey I have a question
+    - hey there how are you
+    - hello again
+    - hi again
+    - hey again
+    - long time no see
+    - what up
+    - waddup
+    - wazzup
 
 - intent: goodbye
   examples: |
@@ -38,6 +79,46 @@ nlu:
     - cheers
     - talk to you later
     - thanks that's all I needed
+    - have a nice day
+    - I'm finished
+    - that's everything
+    - ok bye
+    - okay bye
+    - alright bye
+    - cya
+    - see you
+    - peace
+    - peace out
+    - catch you later
+    - gotta go
+    - I gotta go
+    - ttyl
+    - until next time
+    - goodnight
+    - good night
+    - have a good one
+    - have a great day
+    - ok thanks bye
+    - ty bye
+    - thx bye
+    - that will be all
+    - I think that's everything
+    - nothing more thanks
+    - nothing more
+    - I don't need anything else
+    - no more questions
+    - that's all I needed thank you
+    - ok I'm done
+    - thanks for your help bye
+    - thank you for your help
+    - thanks for helping me
+    - appreciate it bye
+    - ok that's it
+    - alright that's all
+    - we're done
+    - I'm all set
+    - all done
+    - im done thanks
 
 - intent: affirm
   examples: |
@@ -59,6 +140,49 @@ nlu:
     - ok
     - okay
     - affirmative
+    - yea
+    - ya
+    - yup
+    - uh huh
+    - mhm
+    - that is correct
+    - exactly
+    - precisely
+    - that's correct
+    - you got it
+    - that's it
+    - yes that's right
+    - yes that is correct
+    - yeah that's right
+    - yeah that works
+    - yep that's it
+    - yes sir
+    - yes ma'am
+    - certainly
+    - definitely
+    - for sure
+    - indeed
+    - sure thing
+    - agreed
+    - yes I confirm
+    - I confirm
+    - confirmed
+    - looks good
+    - looks right
+    - looks correct
+    - that looks right
+    - that looks correct
+    - sounds right
+    - yes go ahead
+    - please proceed
+    - proceed
+    - continue
+    - yes continue
+    - yes that's what I want
+    - perfect
+    - great
+    - good
+    - yes perfect
 
 - intent: deny
   examples: |
@@ -78,6 +202,45 @@ nlu:
     - nah
     - no thank you
     - not now
+    - that's wrong
+    - that's not right
+    - that's not correct
+    - incorrect
+    - wrong
+    - nah that's wrong
+    - no that's wrong
+    - no that's not right
+    - no that's incorrect
+    - not quite
+    - that's not what I meant
+    - that is incorrect
+    - that is wrong
+    - no it isn't
+    - no it's not
+    - absolutely not
+    - definitely not
+    - not exactly
+    - I disagree
+    - I don't want that
+    - I don't want to
+    - I changed my mind
+    - never mind
+    - nevermind
+    - forget it
+    - forget about it
+    - scratch that
+    - no cancel that
+    - please don't
+    - hold on no
+    - wait no
+    - uh no
+    - nuh uh
+    - no I don't think so
+    - not interested
+    - I'd rather not do that
+    - that's not it
+    - nope that's wrong
+    - no stop
 
 - intent: report_claim
   examples: |
@@ -101,6 +264,73 @@ nlu:
     - report damage
     - I had a break-in
     - I need to make an insurance claim
+    - claim
+    - file claim
+    - make claim
+    - open claim
+    - report claim
+    - submit claim
+    - start claim
+    - new insurance claim
+    - i wnat to file a cliam
+    - i need to fiel a claim
+    - i want to file a claime
+    - i need to repotr a claim
+    - how to file cliam
+    - i wanna file a claim
+    - i wanna report something
+    - yo I need to report something
+    - hey I need to file a claim
+    - so I had an incident and I need to file something
+    - I got into an accident can I file a claim
+    - something happened and I need to make a claim
+    - had an incident need to report it
+    - I would like to please submit a claim for an incident
+    - I would like to initiate a new first notice of loss
+    - I am calling to report an incident and file a claim
+    - I'd like to begin the claims process
+    - I need to start the claims process please
+    - can I make a claim
+    - can I file a claim
+    - can I submit a claim
+    - can I report an incident
+    - how do I submit a claim
+    - how do I report an incident
+    - how do I open a claim
+    - how can I file a claim
+    - what's the process for filing a claim
+    - where do I file a claim
+    - I'd like to report a claim please
+    - please help me file a claim
+    - help me file a claim
+    - I need help filing a claim
+    - I need help reporting an incident
+    - I need to log an incident
+    - log an incident
+    - there's been an incident
+    - I had a loss I need to report
+    - report a loss
+    - register a claim
+    - I want to register a claim
+    - I need to file for damages
+    - I want to file for damages
+    - I've been in an accident
+    - my property was damaged
+    - my vehicle was damaged
+    - I suffered a loss and need to file a claim
+    - I have an insurance claim to make
+    - looking to file a claim
+    - trying to file a claim
+    - need to get a claim started
+    - can you help me with a claim
+    - I'd like to start a new claim
+    - open a new claim for me
+    - begin a claim
+    - initiate a claim
+    - create a claim
+    - can you open a claim for me
+    - I want to report property damage
+    - I need to report vehicle damage
 
 - intent: inform_policy
   examples: |
@@ -119,6 +349,45 @@ nlu:
     - the number is [POL-2025-002](policy_number)
     - [POL-2025-004](policy_number) is the policy
     - my insurance policy is [POL-2025-005](policy_number)
+    - [POL-2026-100](policy_number)
+    - [POL-2026-201](policy_number) is my policy number
+    - my policy # is [POL-2025-042](policy_number)
+    - the policy # is [POL-2025-099](policy_number)
+    - it should be under [POL-2026-015](policy_number)
+    - I think it's [POL-2025-088](policy_number)
+    - lemme check... [POL-2025-077](policy_number)
+    - hold on it's [POL-2026-033](policy_number)
+    - one sec... [POL-2025-055](policy_number)
+    - yeah it's [POL-2026-112](policy_number)
+    - sure the policy is [POL-2025-010](policy_number)
+    - ok my policy number is [POL-2026-250](policy_number)
+    - that would be [POL-2025-064](policy_number)
+    - the policy number on my card says [POL-2026-188](policy_number)
+    - I'm looking at my card and it says [POL-2025-073](policy_number)
+    - I believe the number is [POL-2026-044](policy_number)
+    - let me look it up... [POL-2025-091](policy_number)
+    - my husband's policy is [POL-2026-156](policy_number)
+    - my wife's policy is [POL-2025-037](policy_number)
+    - the insured policy is [POL-2026-078](policy_number)
+    - claims under [POL-2025-019](policy_number)
+    - it falls under policy [POL-2026-222](policy_number)
+    - it's covered under [POL-2025-048](policy_number)
+    - I'm insured under [POL-2026-135](policy_number)
+    - my policy num is [POL-2025-061](policy_number)
+    - [POL-2026-300](policy_number) that's the one
+    - [POL-2025-012](policy_number) yep
+    - here you go [POL-2026-087](policy_number)
+    - its [POL-2025-033](policy_number)
+    - [POL-2026-099](policy_number) I think
+    - my poilcy number is [POL-2025-056](policy_number)
+    - my pollicy is [POL-2026-144](policy_number)
+    - polciy number [POL-2025-028](policy_number)
+    - can I give you the policy number? it's [POL-2026-167](policy_number)
+    - yes the policy is [POL-2025-081](policy_number)
+    - the policy I'm filing under is [POL-2026-211](policy_number)
+    - so the policy number is [POL-2025-045](policy_number)
+    - [POL-2026-190](policy_number) is the number
+    - um I think its [POL-2025-007](policy_number)
 
 - intent: inform_date
   examples: |
@@ -137,6 +406,64 @@ nlu:
     - [2025-02-14](incident_date)
     - on [2025-09-30](incident_date)
     - [2025-11-05](incident_date)
+    - yesterday
+    - last week
+    - two days ago
+    - 2 days ago
+    - last night
+    - this morning
+    - earlier today
+    - last Monday
+    - last Tuesday
+    - last Wednesday
+    - last Thursday
+    - last Friday
+    - last Saturday
+    - last Sunday
+    - a week ago
+    - two weeks ago
+    - 3 weeks ago
+    - a month ago
+    - about a month ago
+    - three days ago
+    - it happened yesterday
+    - it happened last week
+    - it was last night
+    - it was two days ago
+    - the incident was yesterday
+    - the incident happened last Monday
+    - it occurred last Friday
+    - it happened this morning
+    - March 15
+    - March 15th
+    - April 1st
+    - January 20th
+    - February 28
+    - June 3rd
+    - July 15th
+    - December 10
+    - on March 15
+    - on April 1st
+    - it was on January 20th
+    - it happened on February 28
+    - the date was March 15th
+    - it happened March 15 2025
+    - it was on June 3rd 2025
+    - [03/15/2025](incident_date)
+    - [01/20/2025](incident_date)
+    - [12/10/2025](incident_date)
+    - [4/1/2025](incident_date)
+    - [2026-01-15](incident_date)
+    - [2026-03-01](incident_date)
+    - it happened on [2026-02-20](incident_date)
+    - the date is [2025-12-25](incident_date)
+    - around [2025-10-15](incident_date)
+    - about [2025-11-20](incident_date) I think
+    - sometime last week I think it was [2025-09-12](incident_date)
+    - it happend yesterday
+    - it happned last week
+    - um I think it was last Tuesday
+    - let me think... it was 3 days ago
 
 - intent: inform_description
   examples: |
@@ -158,6 +485,49 @@ nlu:
     - I was in a multi-car pileup on the freeway
     - Smoke damage throughout the first floor from a cooking fire
     - Someone rear-ended me while I was stopped at a red light
+    - I was driving down Main Street and another car ran a red light and T-boned me on the driver's side
+    - My basement is completely flooded there's about 3 feet of standing water from a burst pipe
+    - I came home from work and found my front door kicked in and my TV laptop and jewelry were all gone
+    - We had a grease fire in the kitchen that spread to the ceiling and the smoke damage is everywhere
+    - I was rear ended on the highway by a semi truck going at least 60 mph while I was stopped in traffic
+    - A large oak tree in my neighbor's yard fell during the storm and crashed through my roof into the bedroom
+    - My car was parked on the street overnight and when I came out the window was smashed and my GPS and bags were stolen
+    - A delivery truck backed into the side of my building and caused significant structural damage to the wall
+    - The whole second floor bathroom flooded because the hot water heater burst and it leaked through the ceiling into the kitchen below
+    - There was a 4 car pileup on I-95 and I was the second car hit the airbags deployed and the front end is completely destroyed
+    - Someone spray painted graffiti all over the side of my business and broke two of the front windows
+    - I slid on ice and went off the road into a ditch my bumper and front axle are damaged
+    - During the tornado the roof was partially torn off and there is extensive water damage inside from the rain
+    - My garage caught fire from what the fire department said was an electrical issue and both cars inside were totaled
+    - A pipe under the kitchen sink burst while we were on vacation and the whole first floor has water damage the hardwood floors are ruined
+    - I was at a four way stop and the other driver didn't stop and hit my passenger side door my daughter was in the car but she's okay
+    - I hit a pothole on route 9 and it blew out both tires and damaged the rim and suspension on the right side
+    - car accident on highway
+    - house fire
+    - water damage
+    - stolen vehicle
+    - break in at my house
+    - fender bender in parking lot
+    - rear ended on freeway
+    - someone hit my parked car
+    - tree fell on house
+    - pipe burst flooding
+    - vandalism to my business
+    - customer fell and got hurt
+    - slip and fall at my store
+    - hail damage to car
+    - wind damage to roof
+    - fire in garage
+    - burglary at my home
+    - my car got hit while i was parked at the grocery store and the other person drove off
+    - so basically i was driving and this guy just ran a red light and smashed into me
+    - idk the pipe just burst and now theres water everywhere in the basement
+    - someone broke in thru the back window and took a bunch of stuff
+    - there was a small fire in the laundry room from the dryer and it caused smoke damage to the whole house
+    - got rear ended pretty bad on my way to work this morning
+    - woke up and found the basement completely flooded
+    - came home to find my front window shattered and stuff missing
+    - neighbors tree fell on my car during the storm last night
 
 - intent: inform_claim_type
   examples: |
@@ -179,6 +549,64 @@ nlu:
     - break in
     - business liability
     - commercial property damage
+    - it's a [auto_collision](claim_type) claim
+    - this is a [home_fire](claim_type) claim
+    - I'd say [home_water](claim_type)
+    - the type is [auto_collision](claim_type)
+    - the claim type is [commercial_liability](claim_type)
+    - it falls under [auto_theft](claim_type)
+    - it would be [home_theft](claim_type)
+    - probably [commercial_property](claim_type)
+    - I think it's [auto_collision](claim_type)
+    - this is [home_fire](claim_type)
+    - that would be [home_water](claim_type)
+    - it's [auto_theft](claim_type)
+    - I'd classify it as [commercial_liability](claim_type)
+    - vehicle collision
+    - auto accident
+    - my car was stolen
+    - my vehicle was stolen
+    - property fire
+    - residential fire
+    - flood damage
+    - flooding
+    - pipe burst
+    - burglary
+    - home robbery
+    - home invasion
+    - someone broke into my house
+    - slip and fall
+    - customer injury
+    - premises liability
+    - workplace injury
+    - business property damage
+    - storefront damage
+    - warehouse damage
+    - vandalism
+    - office damage
+    - car crash
+    - fender bender
+    - traffic accident
+    - vehicle accident
+    - rear ended
+    - hit and run
+    - carjacking
+    - kitchen fire
+    - electrical fire
+    - smoke damage
+    - plumbing leak
+    - sewer backup
+    - robbed
+    - it was a car accident
+    - it's a vehicle theft situation
+    - this is about water damage at my home
+    - it's a fire at my house
+    - someone broke in so I guess home theft
+    - its an auto claim
+    - its a home claim
+    - its for my car
+    - its for my house
+    - its for my business
 
 - intent: check_claim_status
   examples: |
@@ -197,6 +625,47 @@ nlu:
     - status of claim
     - check status
     - how is my claim going
+    - I'd like to check on the status of my claim
+    - can you check the status of my claim
+    - can I get an update on my claim
+    - I want an update on my claim
+    - is there any update on my claim
+    - any news on my claim
+    - what's going on with my claim
+    - what's happening with my claim
+    - how is my claim progressing
+    - how long until my claim is processed
+    - when will I hear back about my claim
+    - when will my claim be processed
+    - has anyone looked at my claim
+    - has my claim been assigned to anyone
+    - who is handling my claim
+    - I submitted a claim last week what's the status
+    - I filed a claim a few days ago
+    - I want to follow up on a claim
+    - follow up on my claim
+    - claim update
+    - claim progress
+    - status check
+    - claim check
+    - status update on my claim
+    - my claim number is CLM-001 what's the status
+    - whats the status of my claim
+    - wats the status of my cliam
+    - where's my claim at
+    - hows my claim doing
+    - yo whats up with my claim
+    - any word on my claim yet
+    - is my claim done yet
+    - has my claim been approved
+    - was my claim approved
+    - was my claim denied
+    - is my claim still being reviewed
+    - is my claim still pending
+    - I haven't heard anything about my claim
+    - nobody has contacted me about my claim
+    - I haven't gotten an update on my claim
+    - it's been a while since I filed my claim
 
 - intent: bot_challenge
   examples: |
@@ -212,6 +681,47 @@ nlu:
     - who am I talking to
     - are you a chatbot
     - is this a real person
+    - are you a machine
+    - are you artificial intelligence
+    - are you a computer
+    - is this a bot
+    - is this an AI
+    - are you a virtual assistant
+    - is this automated chat
+    - am I chatting with a bot
+    - am I chatting with a human
+    - am I talking to a real person
+    - am I speaking to a robot
+    - am I speaking to a real person
+    - is there a human I can talk to
+    - can I speak to a human
+    - can I speak to a real person
+    - can I talk to a real person
+    - can I talk to a human
+    - I want to talk to a human
+    - I want to speak to a real person
+    - let me talk to a human
+    - transfer me to a human
+    - give me a real person
+    - get me a real person
+    - are you a person or a bot
+    - am I talking to a person or a bot
+    - bot or human
+    - real person or bot
+    - you're a bot aren't you
+    - you're not a real person are you
+    - I bet you're a bot
+    - this is a bot right
+    - are you an actual person
+    - who am I speaking with
+    - what are you
+    - are you automated
+    - is this live chat
+    - is this a live person
+    - r u a bot
+    - u a bot
+    - are u a bot
+    - are u real
 
 - intent: request_correction
   examples: |
@@ -232,6 +742,46 @@ nlu:
     - can I change the [description](correction_field)
     - I made a mistake in the [policy number](correction_field)
     - the [incident date](correction_field) needs to be updated
+    - I gave the wrong [policy number](correction_field)
+    - I entered the wrong [date](correction_field)
+    - I typed the wrong [policy number](correction_field)
+    - that's not the right [policy number](correction_field)
+    - that's not the right [date](correction_field)
+    - that's not the right [description](correction_field)
+    - that's not the right [claim type](correction_field)
+    - the [description](correction_field) needs to be updated
+    - the [claim type](correction_field) needs to be changed
+    - the [policy number](correction_field) needs to be fixed
+    - the [date](correction_field) needs to be corrected
+    - I need to update the [description](correction_field)
+    - I need to update the [incident date](correction_field)
+    - I need to update the [policy number](correction_field)
+    - I need to update the [claim type](correction_field)
+    - I need to fix the [date](correction_field)
+    - I need to fix the [description](correction_field)
+    - I need to fix the [claim type](correction_field)
+    - sorry the [policy number](correction_field) is wrong
+    - sorry I gave you the wrong [date](correction_field)
+    - wait the [description](correction_field) isn't right
+    - hold on the [claim type](correction_field) isn't right
+    - actually I need to change the [policy number](correction_field)
+    - actually the [incident date](correction_field) is wrong
+    - oops wrong [policy number](correction_field)
+    - oops the [date](correction_field) is wrong
+    - my bad the [description](correction_field) was wrong
+    - wait I messed up the [policy number](correction_field)
+    - can I correct the [incident date](correction_field)
+    - can I correct the [claim type](correction_field)
+    - can I correct the [policy number](correction_field)
+    - let me change the [date](correction_field)
+    - let me change the [claim type](correction_field)
+    - let me update the [description](correction_field)
+    - I want to fix the [incident date](correction_field)
+    - I want to fix the [description](correction_field)
+    - I want to correct the [policy number](correction_field)
+    - I want to correct the [claim type](correction_field)
+    - please change the [date](correction_field)
+    - please update the [description](correction_field)
 
 ## ── Regex patterns ──────────────────────────────────────────────
 - regex: policy_number
