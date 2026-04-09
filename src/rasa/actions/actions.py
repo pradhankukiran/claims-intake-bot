@@ -119,20 +119,140 @@ FNOL_STEP_LABELS = {
 }
 
 
-def detect_claim_type(description: str) -> Optional[str]:
-    """Analyze description text to auto-detect claim type via keyword matching."""
-    desc_lower = description.lower()
-    scores: Dict[str, int] = {}
+def _fuzzy_contains(text: str, keyword: str, threshold: int = 2) -> bool:
+    """Check if keyword appears in text with up to `threshold` character edits.
 
-    for claim_type, keywords in CLAIM_TYPE_KEYWORDS.items():
-        score = sum(1 for kw in keywords if kw in desc_lower)
+    Uses a sliding window approach: for each window of len(keyword) ± threshold
+    in the text, compute the edit distance. Returns True if any window is
+    within the threshold. For short keywords (<=4 chars), requires exact match
+    to avoid false positives.
+    """
+    if keyword in text:
+        return True
+    if len(keyword) <= 4:
+        return False
+
+    kw_len = len(keyword)
+    for i in range(len(text) - kw_len + 1):
+        window = text[i:i + kw_len]
+        dist = _levenshtein(window, keyword)
+        if dist <= threshold:
+            return True
+    return False
+
+
+def _levenshtein(s1: str, s2: str) -> int:
+    """Compute Levenshtein edit distance between two strings."""
+    if len(s1) < len(s2):
+        return _levenshtein(s2, s1)
+    if len(s2) == 0:
+        return len(s1)
+    prev_row = list(range(len(s2) + 1))
+    for i, c1 in enumerate(s1):
+        curr_row = [i + 1]
+        for j, c2 in enumerate(s2):
+            cost = 0 if c1 == c2 else 1
+            curr_row.append(min(curr_row[j] + 1, prev_row[j + 1] + 1, prev_row[j] + cost))
+        prev_row = curr_row
+    return prev_row[-1]
+
+
+# Weighted keywords: (keyword, weight) — more specific phrases get higher weight
+CLAIM_TYPE_WEIGHTED_KEYWORDS: Dict[str, List[Tuple[str, float]]] = {
+    "auto_collision": [
+        ("rear-ended", 3.0), ("rear ended", 3.0), ("collision", 2.5),
+        ("car accident", 3.0), ("vehicle accident", 3.0), ("traffic accident", 2.5),
+        ("crash", 2.0), ("fender bender", 3.0), ("sideswipe", 2.5),
+        ("side-swiped", 2.5), ("t-boned", 3.0), ("hit a deer", 3.0),
+        ("hail damage", 2.0), ("hit by", 1.5), ("bumper", 1.5),
+        ("car was hit", 2.5), ("vehicle damage", 1.5), ("traffic light", 1.0),
+        ("intersection", 1.0), ("highway", 0.5), ("freeway", 0.5),
+        ("pileup", 2.5), ("pile-up", 2.5), ("windshield", 1.5),
+        ("dent", 1.0), ("scratched", 1.0), ("taillight", 1.0),
+    ],
+    "auto_theft": [
+        ("stolen car", 4.0), ("car stolen", 4.0), ("vehicle theft", 4.0),
+        ("vehicle stolen", 4.0), ("missing car", 3.0), ("car was taken", 3.0),
+        ("carjacked", 4.0), ("carjacking", 4.0), ("car disappeared", 3.0),
+        ("stolen vehicle", 4.0), ("hotwired", 3.0),
+    ],
+    "home_fire": [
+        ("fire", 2.0), ("smoke damage", 3.0), ("burned", 2.0), ("flames", 2.5),
+        ("arson", 3.0), ("cooking fire", 3.5), ("electrical fire", 3.5),
+        ("lightning struck", 3.0), ("smoke", 1.5), ("charred", 2.0),
+        ("fire department", 2.0), ("fire alarm", 1.5), ("house fire", 4.0),
+        ("kitchen fire", 3.5), ("garage fire", 3.5),
+    ],
+    "home_water": [
+        ("water damage", 3.5), ("flood", 2.5), ("pipe burst", 4.0),
+        ("burst pipe", 4.0), ("flooded", 2.5), ("leak", 1.5),
+        ("frozen pipe", 3.5), ("plumbing", 2.0), ("basement flooding", 4.0),
+        ("sewer backup", 3.5), ("water heater", 2.0), ("overflow", 2.0),
+        ("mold", 1.0), ("water", 1.0), ("pipe", 1.5),
+    ],
+    "home_theft": [
+        ("break-in", 4.0), ("broke into", 3.5), ("broken into", 3.5),
+        ("burglary", 4.0), ("burglar", 3.5), ("stolen from home", 4.0),
+        ("home invasion", 4.0), ("robbed", 2.5), ("robbery", 2.5),
+        ("stolen electronics", 3.5), ("intruder", 3.0), ("forced entry", 3.5),
+        ("ransacked", 3.0), ("window smashed", 2.5),
+    ],
+    "commercial_liability": [
+        ("slip and fall", 4.0), ("slipped and fell", 4.0), ("slip", 1.5),
+        ("fall", 1.0), ("slipped", 2.0), ("liability", 2.5),
+        ("customer injured", 4.0), ("customer injury", 4.0),
+        ("visitor", 1.5), ("premises", 2.0), ("lawsuit", 2.0),
+        ("injured on property", 3.5), ("workplace injury", 3.0),
+    ],
+    "commercial_property": [
+        ("property damage", 2.5), ("warehouse", 2.0), ("storefront", 2.5),
+        ("vandal", 2.5), ("vandals", 2.5), ("vandalism", 3.0),
+        ("commercial building", 3.0), ("office damage", 3.0),
+        ("graffiti", 2.5), ("broken window", 2.0), ("storefront damage", 3.5),
+        ("sign damage", 2.0), ("equipment damage", 2.0),
+    ],
+}
+
+# Minimum confidence score to auto-detect (prevents weak matches)
+CLAIM_TYPE_CONFIDENCE_THRESHOLD = 2.5
+
+
+def detect_claim_type(description: str) -> Optional[str]:
+    """Analyze description text to auto-detect claim type.
+
+    Uses weighted keyword matching with fuzzy matching for typo tolerance.
+    Returns the best matching type only if it exceeds the confidence threshold
+    and has sufficient margin over the second-best match.
+    """
+    desc_lower = description.lower()
+    scores: Dict[str, float] = {}
+
+    for claim_type, weighted_keywords in CLAIM_TYPE_WEIGHTED_KEYWORDS.items():
+        score = 0.0
+        for keyword, weight in weighted_keywords:
+            if _fuzzy_contains(desc_lower, keyword):
+                score += weight
         if score > 0:
             scores[claim_type] = score
 
     if not scores:
         return None
 
-    return max(scores, key=scores.get)
+    best_type = max(scores, key=scores.get)
+    best_score = scores[best_type]
+
+    # Must exceed minimum confidence
+    if best_score < CLAIM_TYPE_CONFIDENCE_THRESHOLD:
+        return None
+
+    # Must have sufficient margin over second-best to avoid ambiguity
+    sorted_scores = sorted(scores.values(), reverse=True)
+    if len(sorted_scores) > 1:
+        margin = sorted_scores[0] - sorted_scores[1]
+        if margin < 1.0:
+            return None  # Too ambiguous
+
+    return best_type
 
 
 def emit_progress(
