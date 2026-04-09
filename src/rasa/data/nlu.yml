@@ -233,26 +233,134 @@ nlu:
     - I made a mistake in the [policy number](correction_field)
     - the [incident date](correction_field) needs to be updated
 
+## ── Regex patterns ──────────────────────────────────────────────
+- regex: policy_number
+  examples: |
+    - POL-\d{4}-\d{3}
+    - pol-\d{4}-\d{3}
+
+- regex: incident_date
+  examples: |
+    - \d{4}-\d{2}-\d{2}
+    - \d{1,2}/\d{1,2}/\d{4}
+
+## ── Correction field synonyms ──────────────────────────────────
 - synonym: policy_number
   examples: |
     - policy
     - policy number
     - policy #
+    - policy num
+    - my policy
 
 - synonym: incident_date
   examples: |
     - date
     - incident date
     - when it happened
+    - the date
+    - when
 
 - synonym: claim_description
   examples: |
     - description
     - what happened
     - details
+    - the description
+    - incident details
 
 - synonym: claim_type
   examples: |
     - type
     - claim type
     - category
+    - the type
+    - kind of claim
+
+## ── Claim type synonyms ────────────────────────────────────────
+- synonym: auto_collision
+  examples: |
+    - car accident
+    - car crash
+    - fender bender
+    - vehicle collision
+    - auto accident
+    - traffic accident
+    - rear ended
+    - rear-ended
+    - hit and run
+    - t-boned
+
+- synonym: auto_theft
+  examples: |
+    - stolen car
+    - car stolen
+    - vehicle theft
+    - vehicle stolen
+    - carjacking
+    - carjacked
+
+- synonym: home_fire
+  examples: |
+    - house fire
+    - fire damage
+    - smoke damage
+    - kitchen fire
+    - electrical fire
+    - arson
+
+- synonym: home_water
+  examples: |
+    - water damage
+    - flooding
+    - flood damage
+    - pipe burst
+    - burst pipe
+    - plumbing leak
+    - sewer backup
+
+- synonym: home_theft
+  examples: |
+    - burglary
+    - break in
+    - break-in
+    - home robbery
+    - home invasion
+    - stolen from home
+    - robbed
+
+- synonym: commercial_liability
+  examples: |
+    - slip and fall
+    - customer injury
+    - business liability
+    - premises liability
+    - workplace injury
+
+- synonym: commercial_property
+  examples: |
+    - commercial property damage
+    - business property damage
+    - storefront damage
+    - warehouse damage
+    - vandalism
+    - office damage
+
+## ── Lookup tables ──────────────────────────────────────────────
+- lookup: claim_type
+  examples: |
+    - auto_collision
+    - auto_theft
+    - home_fire
+    - home_water
+    - home_theft
+    - commercial_liability
+    - commercial_property
+
+- lookup: policy_number
+  examples: |
+    - POL-2025-001
+    - POL-2025-002
+    - POL-2025-003
+    - POL-2025-004
+    - POL-2025-005
