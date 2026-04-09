@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Gateway/">
+    <Project Path="Gateway/ClaimsIntake.ApiGateway/ClaimsIntake.ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="Services/ClaimsIntake.ClaimsService/ClaimsIntake.ClaimsService.csproj" />
+    <Project Path="Services/ClaimsIntake.NotificationService/ClaimsIntake.NotificationService.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/ClaimsIntake.Contracts/ClaimsIntake.Contracts.csproj" />
+  </Folder>
+</Solution>

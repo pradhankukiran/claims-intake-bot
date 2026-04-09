@@ -4,7 +4,7 @@ import { sendMessage as sendChatMessage } from '../services/chat';
 
 const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
-  text: "Hello! I'm the MGA Claims Assistant. I can help you file a new claim. Just say **\"I want to file a claim\"** to get started.",
+  text: "Hello! I'm the Claims Intake Assistant. I can help you file a new claim. Just say **\"I want to file a claim\"** to get started.",
   sender: 'bot',
   timestamp: new Date(),
 };
@@ -19,7 +19,7 @@ const DEFAULT_STEPS: FnolStep[] = [
 ];
 
 function getStorageKey(userId: string) {
-  return `mga_chat_${userId}`;
+  return `claims_chat_${userId}`;
 }
 
 function loadMessages(userId: string): ChatMessage[] {

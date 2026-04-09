@@ -3,7 +3,7 @@ import type { RasaResponse } from '../types/chat';
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
 export async function sendMessage(sender: string, message: string): Promise<RasaResponse[]> {
-  const token = localStorage.getItem('mga_token');
+  const token = localStorage.getItem('claims_token');
 
   const res = await fetch(`${API_BASE}/api/chat`, {
     method: 'POST',

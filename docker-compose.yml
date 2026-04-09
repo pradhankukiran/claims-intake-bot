@@ -1,32 +1,32 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: mga-postgres
+    container_name: claims-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-mga_claims}
-      POSTGRES_USER: ${POSTGRES_USER:-mga}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mga_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-claims_db}
+      POSTGRES_USER: ${POSTGRES_USER:-claims}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-claims_dev_password}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mga} -d ${POSTGRES_DB:-mga_claims}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-claims} -d ${POSTGRES_DB:-claims_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - mga
+      - claims
 
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
-    container_name: mga-rabbitmq
+    container_name: claims-rabbitmq
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-mga}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-mga_dev_password}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-claims}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-claims_dev_password}
     ports:
       - "${RABBITMQ_PORT:-5672}:5672"
       - "${RABBITMQ_MGMT_PORT:-15672}:15672"
@@ -36,13 +36,13 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - mga
+      - claims
 
   claims-service:
     build:
       context: ./src
-      dockerfile: Services/MgaClaims.ClaimsService/Dockerfile
-    container_name: mga-claims-service
+      dockerfile: Services/ClaimsIntake.ClaimsService/Dockerfile
+    container_name: claims-intake-service
     restart: unless-stopped
     depends_on:
       postgres:
@@ -52,11 +52,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__ClaimsDb: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-mga_claims};Username=${POSTGRES_USER:-mga};Password=${POSTGRES_PASSWORD:-mga_dev_password}"
+      ConnectionStrings__ClaimsDb: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-claims_db};Username=${POSTGRES_USER:-claims};Password=${POSTGRES_PASSWORD:-claims_dev_password}"
       RabbitMq__Host: rabbitmq
       RabbitMq__Port: 5672
-      RabbitMq__Username: ${RABBITMQ_USER:-mga}
-      RabbitMq__Password: ${RABBITMQ_PASSWORD:-mga_dev_password}
+      RabbitMq__Username: ${RABBITMQ_USER:-claims}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-claims_dev_password}
     ports:
       - "8081:8080"
     healthcheck:
@@ -66,13 +66,13 @@ services:
       retries: 5
       start_period: 15s
     networks:
-      - mga
+      - claims
 
   notification-service:
     build:
       context: ./src
-      dockerfile: Services/MgaClaims.NotificationService/Dockerfile
-    container_name: mga-notification-service
+      dockerfile: Services/ClaimsIntake.NotificationService/Dockerfile
+    container_name: claims-notification-service
     restart: unless-stopped
     depends_on:
       rabbitmq:
@@ -80,16 +80,16 @@ services:
     environment:
       RabbitMq__Host: rabbitmq
       RabbitMq__Port: 5672
-      RabbitMq__Username: ${RABBITMQ_USER:-mga}
-      RabbitMq__Password: ${RABBITMQ_PASSWORD:-mga_dev_password}
+      RabbitMq__Username: ${RABBITMQ_USER:-claims}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-claims_dev_password}
     networks:
-      - mga
+      - claims
 
   api-gateway:
     build:
       context: ./src
-      dockerfile: Gateway/MgaClaims.ApiGateway/Dockerfile
-    container_name: mga-api-gateway
+      dockerfile: Gateway/ClaimsIntake.ApiGateway/Dockerfile
+    container_name: claims-api-gateway
     restart: unless-stopped
     depends_on:
       claims-service:
@@ -97,9 +97,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:5000
-      Jwt__Secret: ${JWT_SECRET:-MgaClaimsPlatformSecretKey2025AtLeast32Characters!}
-      Jwt__Issuer: mga-claims-gateway
-      Jwt__Audience: mga-claims-spa
+      Jwt__Secret: ${JWT_SECRET:-ClaimsIntakePlatformSecretKey2025AtLeast32Characters!}
+      Jwt__Issuer: claims-intake-gateway
+      Jwt__Audience: claims-intake-spa
       ReverseProxy__Clusters__claims-cluster__Destinations__claims-svc__Address: http://claims-service:8080
       Services__RasaUrl: http://rasa:5005
     ports:
@@ -111,13 +111,13 @@ services:
       retries: 5
       start_period: 10s
     networks:
-      - mga
+      - claims
 
   rasa:
     build:
       context: ./src/rasa
       dockerfile: Dockerfile
-    container_name: mga-rasa
+    container_name: claims-rasa
     restart: unless-stopped
     depends_on:
       rasa-actions:
@@ -125,13 +125,13 @@ services:
     ports:
       - "5005:5005"
     networks:
-      - mga
+      - claims
 
   rasa-actions:
     build:
       context: ./src/rasa/actions
       dockerfile: Dockerfile
-    container_name: mga-rasa-actions
+    container_name: claims-rasa-actions
     restart: unless-stopped
     depends_on:
       claims-service:
@@ -141,13 +141,13 @@ services:
     ports:
       - "5055:5055"
     networks:
-      - mga
+      - claims
 
   frontend:
     build:
       context: ./src/frontend
       dockerfile: Dockerfile
-    container_name: mga-frontend
+    container_name: claims-frontend
     restart: unless-stopped
     depends_on:
       api-gateway:
@@ -155,11 +155,11 @@ services:
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     networks:
-      - mga
+      - claims
 
 volumes:
   postgres_data:
 
 networks:
-  mga:
+  claims:
     driver: bridge

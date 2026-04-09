@@ -30,7 +30,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="w-full max-w-sm bg-white border border-gray-200 shadow-sm p-8">
         <h1 className="text-xl font-semibold text-center text-gray-900">
-          MGA Claims Platform
+          Claims Intake Platform
         </h1>
         <p className="text-sm text-gray-500 text-center mt-1 mb-6">
           Sign in to your account

@@ -15,12 +15,12 @@ function parseToken(token: string): { username: string; role: string } | null {
 }
 
 function loadFromStorage(): AuthState {
-  const token = localStorage.getItem('mga_token');
+  const token = localStorage.getItem('claims_token');
   if (!token) return { token: null, username: null, role: null, isAuthenticated: false };
 
   const parsed = parseToken(token);
   if (!parsed) {
-    localStorage.removeItem('mga_token');
+    localStorage.removeItem('claims_token');
     return { token: null, username: null, role: null, isAuthenticated: false };
   }
 
@@ -32,7 +32,7 @@ export function useAuth() {
 
   const login = useCallback(async (username: string, password: string) => {
     const res = await authService.login({ username, password });
-    localStorage.setItem('mga_token', res.token);
+    localStorage.setItem('claims_token', res.token);
     setState({
       token: res.token,
       username: res.username,
@@ -42,7 +42,7 @@ export function useAuth() {
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('mga_token');
+    localStorage.removeItem('claims_token');
     setState({ token: null, username: null, role: null, isAuthenticated: false });
   }, []);
 

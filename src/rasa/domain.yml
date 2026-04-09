@@ -90,10 +90,10 @@ forms:
 
 responses:
   utter_greet:
-    - text: "Hello! I'm the MGA Claims Assistant. I can help you file a new claim or check an existing one. How can I help you today?"
+    - text: "Hello! I'm the Claims Intake Assistant. I can help you file a new claim or check an existing one. How can I help you today?"
 
   utter_goodbye:
-    - text: "Thank you for contacting MGA Claims. Have a great day!"
+    - text: "Thank you for contacting Claims Intake. Have a great day!"
 
   utter_ask_fnol_form_policy_number:
     - text: "Let's get started. Please provide your policy number (e.g., POL-2025-001)."
@@ -111,7 +111,7 @@ responses:
     - text: "Which field would you like to change? You can say: policy number, incident date, description, or claim type."
 
   utter_iamabot:
-    - text: "I am the MGA Claims Assistant, an AI-powered bot here to help you with insurance claims."
+    - text: "I am the Claims Intake Assistant, an AI-powered bot here to help you with insurance claims."
 
   utter_default:
     - text: "I'm sorry, I didn't understand that. I can help you file a new claim — just say 'I want to file a claim' to get started."

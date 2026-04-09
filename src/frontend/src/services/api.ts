@@ -10,7 +10,7 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const token = localStorage.getItem('mga_token');
+  const token = localStorage.getItem('claims_token');
 
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -22,7 +22,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
   });
 
   if (res.status === 401) {
-    localStorage.removeItem('mga_token');
+    localStorage.removeItem('claims_token');
     window.location.href = '/login';
     throw new ApiError(401, 'Session expired. Please log in again.');
   }

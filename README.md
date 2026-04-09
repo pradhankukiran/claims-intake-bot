@@ -106,11 +106,11 @@ claims-intake-bot/
 ├── docker-compose.yml
 ├── infra/postgres/init.sql
 ├── src/
-│   ├── Shared/MgaClaims.Contracts/     # DTOs and events
+│   ├── Shared/ClaimsIntake.Contracts/     # DTOs and events
 │   ├── Services/
-│   │   ├── MgaClaims.ClaimsService/    # Claims REST API
-│   │   └── MgaClaims.NotificationService/  # RabbitMQ consumer
-│   ├── Gateway/MgaClaims.ApiGateway/   # JWT + YARP proxy
+│   │   ├── ClaimsIntake.ClaimsService/    # Claims REST API
+│   │   └── ClaimsIntake.NotificationService/  # RabbitMQ consumer
+│   ├── Gateway/ClaimsIntake.ApiGateway/   # JWT + YARP proxy
 │   ├── rasa/                           # Chatbot
 │   │   ├── data/                       # NLU, stories, rules
 │   │   └── actions/                    # Custom Python actions
@@ -127,11 +127,11 @@ claims-intake-bot/
 ### Local .NET Development
 ```bash
 # Run Claims Service locally (requires PostgreSQL + RabbitMQ)
-cd src/Services/MgaClaims.ClaimsService
+cd src/Services/ClaimsIntake.ClaimsService
 dotnet run
 
 # Run API Gateway
-cd src/Gateway/MgaClaims.ApiGateway
+cd src/Gateway/ClaimsIntake.ApiGateway
 dotnet run
 ```
 
