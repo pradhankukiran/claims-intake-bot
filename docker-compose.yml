@@ -113,6 +113,15 @@ services:
     networks:
       - claims
 
+  duckling:
+    image: rasa/duckling:0.2.0.2-r2
+    container_name: claims-duckling
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    networks:
+      - claims
+
   rasa:
     build:
       context: ./src/rasa
@@ -121,6 +130,8 @@ services:
     restart: unless-stopped
     depends_on:
       rasa-actions:
+        condition: service_started
+      duckling:
         condition: service_started
     ports:
       - "5005:5005"

@@ -19,6 +19,7 @@ entities:
   - incident_date
   - claim_type
   - correction_field
+  - time
 
 slots:
   policy_number:
@@ -38,6 +39,8 @@ slots:
     mappings:
       - type: from_entity
         entity: incident_date
+      - type: from_entity
+        entity: time
       - type: from_text
         conditions:
           - active_loop: fnol_form

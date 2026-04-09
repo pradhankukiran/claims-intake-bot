@@ -1,5 +1,7 @@
 import os
 import logging
+import re
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Text, Tuple
 
 import requests
@@ -218,14 +220,64 @@ class ValidateFnolForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict,
     ) -> Dict[Text, Any]:
-        if not slot_value or not slot_value.strip():
+        if not slot_value or (isinstance(slot_value, str) and not slot_value.strip()):
             dispatcher.utter_message(
-                text="Please provide the date of the incident (e.g., 2025-03-15)."
+                text="Please provide the date of the incident (e.g., 2025-03-15 or 'last Tuesday')."
             )
             return {"incident_date": None}
 
+        parsed_date = self._parse_date(slot_value, tracker)
+        if not parsed_date:
+            dispatcher.utter_message(
+                text="I couldn't understand that date. Please use a format like 2025-03-15, "
+                "or say something like 'last Tuesday' or 'March 15th'."
+            )
+            return {"incident_date": None}
+
+        # Validate date is not in the future
+        if parsed_date > date.today():
+            dispatcher.utter_message(
+                text=f"The date {parsed_date.isoformat()} is in the future. "
+                "Please provide the date the incident actually occurred."
+            )
+            return {"incident_date": None}
+
+        formatted = parsed_date.isoformat()
+        dispatcher.utter_message(
+            text=f"Got it — incident date recorded as **{formatted}**."
+        )
         emit_progress(dispatcher, tracker, "claim_description")
-        return {"incident_date": slot_value.strip()}
+        return {"incident_date": formatted}
+
+    @staticmethod
+    def _parse_date(value: Any, tracker: Tracker) -> Optional[date]:
+        """Parse date from Duckling entity or raw text."""
+        # Check if Duckling extracted a time entity
+        for entity in tracker.latest_message.get("entities", []):
+            if entity.get("entity") == "time" and entity.get("extractor") == "DucklingEntityExtractor":
+                duckling_value = entity.get("value", "")
+                try:
+                    return datetime.fromisoformat(duckling_value.replace("Z", "+00:00")).date()
+                except (ValueError, AttributeError):
+                    pass
+
+        # Try parsing common date formats from raw text
+        text = str(value).strip()
+        for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%m-%d-%Y", "%d/%m/%Y", "%B %d, %Y", "%B %d %Y", "%b %d, %Y", "%b %d %Y"):
+            try:
+                return datetime.strptime(text, fmt).date()
+            except ValueError:
+                continue
+
+        # Try extracting YYYY-MM-DD pattern from anywhere in the text
+        match = re.search(r"(\d{4}-\d{2}-\d{2})", text)
+        if match:
+            try:
+                return datetime.strptime(match.group(1), "%Y-%m-%d").date()
+            except ValueError:
+                pass
+
+        return None
 
     def validate_claim_description(
         self,
