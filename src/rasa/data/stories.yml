@@ -30,7 +30,40 @@ stories:
     - intent: goodbye
     - action: utter_goodbye
 
+- story: ask help then file claim
+  steps:
+    - intent: ask_help
+    - action: utter_ask_help
+    - intent: report_claim
+    - action: fnol_form
+    - active_loop: fnol_form
+    - active_loop: null
+    - action: action_show_summary
+    - intent: affirm
+    - action: action_submit_fnol
+
+- story: out of scope then guided to file claim
+  steps:
+    - intent: out_of_scope
+    - action: utter_out_of_scope
+    - intent: report_claim
+    - action: fnol_form
+    - active_loop: fnol_form
+    - active_loop: null
+    - action: action_show_summary
+    - intent: affirm
+    - action: action_submit_fnol
+
 - story: check claim status
   steps:
     - intent: check_claim_status
     - action: utter_check_status
+
+- story: greet, ask help, then goodbye
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: ask_help
+    - action: utter_ask_help
+    - intent: goodbye
+    - action: utter_goodbye

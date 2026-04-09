@@ -13,6 +13,8 @@ intents:
   - check_claim_status
   - bot_challenge
   - request_correction
+  - out_of_scope
+  - ask_help
 
 entities:
   - policy_number
@@ -118,6 +120,18 @@ responses:
 
   utter_default:
     - text: "I'm sorry, I didn't understand that. I can help you file a new claim — just say 'I want to file a claim' to get started."
+    - text: "I didn't quite catch that. Would you like to file a new claim? Just say 'file a claim' to begin."
+    - text: "I'm not sure what you mean. I specialize in helping you file insurance claims. Say 'I want to file a claim' to get started."
+
+  utter_out_of_scope:
+    - text: "That's outside what I can help with. I'm designed to help you file insurance claims. Would you like to file a claim?"
+    - text: "I can only help with filing insurance claims. For other questions, please contact our support team. Would you like to file a claim?"
+
+  utter_ask_help:
+    - text: "I can help you with:\n\n1. **File a new claim** — Say 'I want to file a claim'\n2. **Check claim status** — Say 'check my claim status'\n\nDuring claim filing, I'll walk you through providing your policy number, incident date, a description of what happened, and the claim type. I'll confirm everything before submitting."
+
+  utter_ask_continue_form:
+    - text: "We're in the middle of filing your claim. Would you like to continue? Say 'yes' to continue or 'no' to cancel."
 
   utter_check_status:
     - text: "You can check the status of your claims in the Claims Dashboard. Would you like to file a new claim instead?"

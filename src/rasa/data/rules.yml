@@ -11,6 +11,16 @@ rules:
     - intent: bot_challenge
     - action: utter_iamabot
 
+- rule: Respond to help request
+  steps:
+    - intent: ask_help
+    - action: utter_ask_help
+
+- rule: Respond to out of scope
+  steps:
+    - intent: out_of_scope
+    - action: utter_out_of_scope
+
 - rule: Activate FNOL form
   steps:
     - intent: report_claim
@@ -51,3 +61,19 @@ rules:
   steps:
     - intent: check_claim_status
     - action: utter_check_status
+
+- rule: Handle out of scope during form
+  condition:
+    - active_loop: fnol_form
+  steps:
+    - intent: out_of_scope
+    - action: utter_out_of_scope
+    - action: utter_ask_continue_form
+
+- rule: Handle help during form
+  condition:
+    - active_loop: fnol_form
+  steps:
+    - intent: ask_help
+    - action: utter_ask_help
+    - action: utter_ask_continue_form

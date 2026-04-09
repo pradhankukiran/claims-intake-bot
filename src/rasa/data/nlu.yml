@@ -783,6 +783,83 @@ nlu:
     - please change the [date](correction_field)
     - please update the [description](correction_field)
 
+- intent: out_of_scope
+  examples: |
+    - what's the weather like
+    - tell me a joke
+    - who is the president
+    - what time is it
+    - play music
+    - order pizza
+    - book a flight
+    - what's your name
+    - how old are you
+    - where are you located
+    - can you transfer money
+    - what's my balance
+    - do you sell insurance
+    - how much does insurance cost
+    - I want to buy a policy
+    - can I upgrade my policy
+    - what's the meaning of life
+    - tell me something interesting
+    - I want to talk to a human
+    - connect me to an agent
+    - I want to speak to a person
+    - can I upload documents
+    - where do I upload photos
+    - how do I attach files
+    - what's your phone number
+    - what's your email
+    - can you call me
+    - send me an email
+    - I need a tow truck
+    - can you recommend a repair shop
+    - what's covered under my policy
+    - how much is my deductible
+    - when does my policy expire
+    - I want to cancel my policy
+    - I want to renew my policy
+    - can you explain my coverage
+    - what are your hours
+    - are you open on weekends
+
+- intent: ask_help
+  examples: |
+    - help
+    - help me
+    - I need help
+    - what can you do
+    - what do you do
+    - what are your capabilities
+    - how does this work
+    - how do I use this
+    - what can I do here
+    - show me the menu
+    - menu
+    - options
+    - what are my options
+    - instructions
+    - guide
+    - guide me
+    - how to use this bot
+    - what services do you offer
+    - what can you help me with
+    - I'm confused
+    - I don't know what to do
+    - I'm lost
+    - I don't understand
+    - can you explain
+    - explain
+    - what should I do
+    - how do I get started
+    - getting started
+    - where do I start
+    - start
+    - how to start
+    - what is this
+    - what is this bot for
+
 ## ── Regex patterns ──────────────────────────────────────────────
 - regex: policy_number
   examples: |
